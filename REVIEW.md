@@ -1,6 +1,6 @@
-# ゲーム画像なし最終レビュー — v1.0.0-rc.2
+# v1.0.0 正式リリース検証記録
 
-2026-12-04（日本時間）。ゲーム画像非同梱の仕様へ変更し、MIT採用と正式公開の最終承認を待つ候補です。
+2026-12-04（日本時間）。ゲーム画像非同梱の仕様を維持。MIT License、著作権者Reine Mitsuki Yumiria、開発元Yumiria Family、正式リリースとGitHub Pages公開はオーナー承認済みです。
 
 ## 変更内容
 
@@ -33,16 +33,16 @@ OS保存ダイアログは自動操作せず保存Blobと実PNGを検査しま�
 
 ## 公開対象・Git履歴
 
-PUBLIC-FILES.jsonの審査済み19ファイルだけから、`release/azupro-icon-cutter-no-images`に新しい独立Git履歴を作成します。Pages対象はdocs/index.html・docs/guide.html・docs/.nojekyllの3件です。
+承認済み初期コミット132701eを起点とする独立した本リポジトリだけを公開します。PUBLIC-FILES.jsonの正式公開対象はLICENSEを含む20ファイルです。Pages対象はdocs/index.html・docs/guide.html・docs/.nojekyllの3件です。
 過去の開発履歴と画像入り旧候補4c6af2bは非公開保全し、削除・書き換え・mergeをしません。旧基準PNGは非公開privateフォルダーへ移して保全済みです。
 全Gitオブジェクト監査は画像例外なしで実行し、画像ファイル・Base64埋め込み・旧HTML・過去スクリーンショットの非混入、許可リスト一致、独立root、remote/tag/alternatesなし、fsckを確認します。候補のハッシュと監査結果は完了報告に記載します。
 
 ## 権利とライセンス
 
 ゲーム画像を同梱しない方針をRIGHTS-REVIEW.mdに記録。前候補の同梱画像を残した削除コミットではなく、画像のない新履歴を使います。
-MIT本文案は未承認・未発効、正式LICENSEは未設置です。正式採用後も入力/出力画像・ゲーム画像・名称等の第三者著作物は対象外です。
+MIT Licenseは正式採用済みです。[LICENSE](LICENSE)にCopyright (c) 2026 Reine Mitsuki Yumiriaを記載。入力/出力画像・ゲーム画像・名称等の第三者著作物は対象外です。
 
 ## 残作業
 
-MIT採用と著作権者名・年の確定、正式1.0.0表記とLICENSE設置後の再確認、最終公開承認、本番Pages動作確認、確定URLの反映。
-正式タグ、push、GitHub Pages公開、GitHubリポジトリ作成、認証は未実施です。今後の公開版開発は画像なし候補を正本とし、旧画像入り履歴を取り込みません。
+本番Pagesでの最終検証と公開後の記録を行います。Firefox/Safariは未検証で、極端な縮小では細部の目視確認が必要です。
+今回の本番公開はオーナー承認済みです。本リポジトリを開発本流とし、旧画像入り履歴を取り込みません。公開手順はRELEASE.md、実行結果は最終完了報告を参照してください。

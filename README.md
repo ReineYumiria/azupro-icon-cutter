@@ -1,7 +1,9 @@
 # Azupro Icon Cutter
 
 スクリーンショットからアイコンを切り抜き、111×102pxのPNGに出力する非公式ファンメイドツールです。
-**v1.0.0-rc.2・最終レビュー候補**。ゲーム内画像は同梱しません。正式公開とMIT採用はオーナー承認待ちです。
+**v1.0.0 / 2026-12-04**。開発元: **Yumiria Family**。ゲーム内画像は同梱しません。
+
+[ツールを開く](https://reineyumiria.github.io/azupro-icon-cutter/) · [GitHub](https://github.com/ReineYumiria/azupro-icon-cutter) · [不具合・改善要望](https://github.com/ReineYumiria/azupro-icon-cutter/issues)
 
 ## 使い方
 
@@ -61,10 +63,20 @@ python tests/audit_history.py --all-objects --strict
 ## 権利・ライセンス・報告
 
 非公式ツールでありゲーム運営・権利者とは関係ありません。ゲーム画像・名称の権利は各権利者に帰属します。
-MITは[本文案](LICENSE-MIT-DRAFT.md)を準備済みですが未承認・未発効です。正式採用後も入力画像・出力アイコン・ゲーム画像・名称など第三者著作物は対象外です。[権利上の方針](RIGHTS-REVIEW.md)を参照してください。
-正式公開後はGitHub Issuesからテンプレートを選択し、OS・ブラウザー・画像解像度・設定JSON・再現手順・期待/実際の結果を報告してください。画像は原則不要です。ゲーム画像・個人情報の投稿に注意してください。サイト・Issues URLは公開承認後に確定します。
+ソースコードは[MIT License](LICENSE)です。Copyright (c) 2026 Reine Mitsuki Yumiria。入力画像・出力アイコン・ゲーム画像・名称など第三者著作物は対象外です。[権利上の方針](RIGHTS-REVIEW.md)を参照してください。
+[GitHub Issues](https://github.com/ReineYumiria/azupro-icon-cutter/issues)からテンプレートを選択し、OS・ブラウザー・画像解像度・設定JSON・再現手順・期待/実際の結果を報告してください。画像は原則不要です。ゲーム画像・個人情報の投稿に注意してください。
 
 ## オーナー実機検証
 
 ChromeでWQHD/FHDの読み込み・切り抜き、比較、任意基準変更、PNG/ZIP保存、固定幅出力を確認済みとの報告を受領。
 同一WQHDスクリーンショットからの45アイコンは、合成基準と軟らかい木でともに**完全一致16、許容範囲内29、要調整0、保留0**でした。少なくとも今回の検証画像では標準基準だけで正常に判定できることを確認しています。詳細と適用範囲はREVIEW.mdに記録しました。
+
+## 開発クレジット
+
+Developed by Yumiria Family
+
+- Project Owner: Reine Mitsuki Yumiria
+- Design & Review: Lieselotte Testarossa Yumiria (ChatGPT)
+- Implementation: OpenAI Codex
+
+Copyright (c) 2026 Reine Mitsuki Yumiria

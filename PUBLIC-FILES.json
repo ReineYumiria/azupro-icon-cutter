@@ -1,5 +1,5 @@
 {
-  "status": "LOCAL_REVIEW_ONLY_NO_BUNDLED_GAME_IMAGES",
+  "status": "V1.0.0_APPROVED_NO_BUNDLED_GAME_IMAGES",
   "repository_files": [
     "docs/index.html",
     "docs/guide.html",
@@ -19,7 +19,8 @@
     "tests/browser-tests.js",
     "tests/browser-runner.cjs",
     "tests/run_browser_tests.py",
-    "tests/audit_history.py"
+    "tests/audit_history.py",
+    "LICENSE"
   ],
   "pages_files": [
     "docs/index.html",
