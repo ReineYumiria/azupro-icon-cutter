@@ -1,11 +1,11 @@
-# v1.0.0 正式リリース・公開手順
+# v1.0.1 正式リリース・公開手順
 
 2026-12-04。MIT License、著作権表記、開発クレジット、GitHub/Pages公開はオーナー承認済みです。
 
 - GitHub: https://github.com/ReineYumiria/azupro-icon-cutter
 - Website: https://reineyumiria.github.io/azupro-icon-cutter/
 - Issues: https://github.com/ReineYumiria/azupro-icon-cutter/issues
-- 正式タグ: v1.0.0（注釈付き、正式版コミットを参照）
+- 正式タグ: v1.0.1（注釈付き、正式版コミットを参照）
 
 ## 公開する履歴とファイル
 
@@ -21,7 +21,7 @@ python tests/run_browser_tests.py --file
 python tests/audit_history.py --all-objects --strict
 ```
 
-各184項目のブラウザー回帰、PNG/ZIP実寸111×102px、任意リファレンス・標準リセット、旧設定、画像送信なしを確認。全ファイルの機密情報・ローカル固有パスも監査し、正式版コミットを作ります。
+各200項目のブラウザー回帰、PNG/ZIP実寸111×102px、任意リファレンス・標準リセット、旧設定、画像送信なしを確認。全ファイルの機密情報・ローカル固有パスも監査し、正式版コミットを作ります。
 
 ## GitHub・Pages公開
 
@@ -30,9 +30,9 @@ PagesはDeploy from a branch、mainの/docs。ビルド不要、独自Actions・
 
 ## 本番確認・Release
 
-HTTPSとv1.0.0の表示、UI・操作説明/プライバシーリンク、合成画像の読込・プレビュー、リファレンス比較、PNG/ZIP保存、全PNG111×102px、外部画像送信なし、重大なコンソールエラーなしを確認。
+HTTPSとv1.0.1の表示、UI・操作説明/プライバシーリンク、合成画像の読込・プレビュー、リファレンス比較、PNG/ZIP保存、全PNG111×102px、外部画像送信なし、重大なコンソールエラーなしを確認。
 本番URLの自動検証は`python tests/run_browser_tests.py --url https://reineyumiria.github.io/azupro-icon-cutter/`で行えます。合成画像のみを使います。
-成功後に正式版コミットへ注釈付きタグv1.0.0を作り、タグだけを明示push。GitHub Release「Azupro Icon Cutter v1.0.0」をdraft/prereleaseとも無効で作成します。
+成功後に正式版コミットへ注釈付きタグv1.0.1を作り、タグだけを明示push。GitHub Release「Azupro Icon Cutter v1.0.1」をdraft/prereleaseとも無効で作成します。
 READMEとGitHub Website欄は上記の正式URLを使用。mainとorigin/main、タグ参照先、作業ツリー、全履歴を最終照合します。
 
 ## 既知の制約
