@@ -11,6 +11,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http
  try{
   let port;for(let i=0;i<100;i++){try{port=fs.readFileSync(path.join(tmp,'DevToolsActivePort'),'utf8').split('\n')[0];break}catch{}await new Promise(r=>setTimeout(r,100))}if(!port)throw Error('Chrome did not start');
   const tabs=await(await fetch('http://127.0.0.1:'+port+'/json')).json();ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);await new Promise(r=>ws.addEventListener('open',r));let id=0;const pending=new Map();ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id){pending.get(m.id)?.(m);pending.delete(m.id)}});const cdp=(method,params={})=>new Promise((resolve,reject)=>{const n=++id;pending.set(n,m=>m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result));ws.send(JSON.stringify({id:n,method,params}))});
+  await cdp('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
   const requests=[],errors=[];const productionArg=process.argv.indexOf('--url'),productionURL=productionArg<0?null:process.argv[productionArg+1];await cdp('Network.enable');await cdp('Runtime.enable');ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.method==='Network.requestWillBeSent')requests.push({url:m.params.request.url,method:m.params.request.method});if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text);if(m.method==='Runtime.consoleAPICalled'&&m.params.type==='error')errors.push('console.error')});
   const url=productionURL||(process.argv.includes('--file')?require('node:url').pathToFileURL(path.join(root,'docs/index.html')).href:'http://127.0.0.1:'+server.address().port+'/azupro-icon-cutter/index.html');await cdp('Page.navigate',{url});
   for(let i=0;i<100;i++){const state=await cdp('Runtime.evaluate',{expression:"document.readyState==='complete' && typeof reference!=='undefined' && !!reference",returnByValue:true});if(state.result.value)break;await new Promise(r=>setTimeout(r,50))}
@@ -18,9 +19,22 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http
   let data;for(let i=0;i<200;i++){const r=await cdp('Runtime.evaluate',{expression:"document.getElementById('test-results')?.textContent",returnByValue:true});if(r.result.value){data=JSON.parse(r.result.value);break}await new Promise(r=>setTimeout(r,50))}if(!data)throw Error('No completed results');
   const allowedOrigin=new URL(url).origin;
   data.results.push({name:'expected-origin loading / no image upload / no console exceptions',pass:requests.every(r=>r.url.startsWith('data:')||r.url.startsWith('blob:')||(r.method==='GET'&&((productionURL&&new URL(r.url).origin===allowedOrigin)||(!productionURL&&r.url.startsWith('http://127.0.0.1:'))||(process.argv.includes('--file')&&r.url.startsWith(require('node:url').pathToFileURL(path.join(root,'docs')).href+'/')))))&&errors.length===0});
-  if(productionURL){const version=await cdp('Runtime.evaluate',{expression:"document.querySelector('header').textContent.includes('v1.0.0')&&!document.querySelector('header').textContent.includes('-rc.')",returnByValue:true});data.results.push({name:'production v1.0.0',pass:version.result.value===true})}
+  if(productionURL){const version=await cdp('Runtime.evaluate',{expression:"document.querySelector('header').textContent.includes('v1.0.1')&&!document.querySelector('header').textContent.includes('-rc.')",returnByValue:true});data.results.push({name:'production v1.0.1',pass:version.result.value===true})}
 
   if(!baseline){
+   await cdp('Runtime.evaluate',{expression:"$('none').onclick();window.__clickKeys=items.map(a=>a.key);window.__clickIdentity=items.map(a=>({a,name:a.name,qc:a.qcState}));"});
+   let clickOK=true,scrollOK=true;
+   for(const index of [37,2,6,37,6]){
+    const target=await cdp('Runtime.evaluate',{expression:`(()=>{const a=items[${index}];a.chk.scrollIntoView({block:'center'});const r=a.chk.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,scroll:scrollY,before:a.selected}})()`,returnByValue:true});
+    const t=target.result.value;
+    await cdp('Input.dispatchMouseEvent',{type:'mousePressed',x:t.x,y:t.y,button:'left',clickCount:1});
+    await cdp('Input.dispatchMouseEvent',{type:'mouseReleased',x:t.x,y:t.y,button:'left',clickCount:1});
+    const after=await cdp('Runtime.evaluate',{expression:`({selected:items[${index}].selected,count:items.filter(a=>a.selected).length,scroll:scrollY})`,returnByValue:true});
+    clickOK&&=after.result.value.selected!==t.before;scrollOK&&=Math.abs(after.result.value.scroll-t.scroll)<=1;
+   }
+   const stable=await cdp('Runtime.evaluate',{expression:"items.filter(a=>a.selected).map(a=>a.key).join(',')===__clickKeys[2]&&__clickIdentity.every((b,i)=>items[i]===b.a&&b.name===b.a.name&&b.qc===b.a.qcState)",returnByValue:true});
+   data.results.push({name:'trusted repeated checkbox clicks affect only intended icons',pass:clickOK&&stable.result.value===true});
+   data.results.push({name:'trusted checkbox reorder retains scroll position',pass:scrollOK});
    await cdp('Runtime.evaluate',{expression:'setSettings(defaults);render()'});
    await cdp('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
    const shot=await cdp('Page.captureScreenshot',{format:'png'});fs.mkdirSync(path.join(root,'test-results'),{recursive:true});fs.writeFileSync(path.join(root,'test-results/preview-'+browserName+'.png'),Buffer.from(shot.data,'base64'));

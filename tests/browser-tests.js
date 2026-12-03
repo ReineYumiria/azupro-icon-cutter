@@ -31,6 +31,34 @@ test('standard reset restores actual crop verdict',()=>assert(reference.thicknes
 $('all').onclick();test('select all',()=>assert(items.every(a=>a.selected)&&!$('zip').disabled));
 $('none').onclick();test('deselect',()=>assert(items.every(a=>!a.selected)&&$('single').disabled));
 items[0].can.onclick();test('individual selection',()=>assert(items[0].selected&&!$('single').disabled));
+// Display-only ordering: object identity, DOM order and all crop metadata stay stable.
+$('none').onclick();
+const cutOrder=items.slice(),displayOrder=()=>items.slice().sort((a,b)=>{const x=a.tile.getBoundingClientRect(),y=b.tile.getBoundingClientRect();return x.top-y.top||x.left-y.left}).map(a=>a.key).join(',');
+const expectedOrder=()=>[...cutOrder.filter(a=>a.selected),...cutOrder.filter(a=>!a.selected)].map(a=>a.key).join(',');
+for(const [i,a] of cutOrder.entries()){a.input.value=`Icon_Item_普通の金麦_${a.key}_Q${i%6}`;a.input.dispatchEvent(new Event('input',{bubbles:true}))}
+const identity=cutOrder.map(a=>({a,key:a.key,x:a.x,y:a.y,w:a.w,h:a.h,can:a.can,tile:a.tile,input:a.input,name:a.name,value:a.input.value,qc:a.qcState,message:a.qc.textContent,pixels:a.can.toDataURL()}));
+const unchanged=()=>identity.every((b,i)=>items[i]===b.a&&b.key===b.a.key&&b.x===b.a.x&&b.y===b.a.y&&b.w===b.a.w&&b.h===b.a.h&&b.can===b.a.can&&b.tile===b.a.tile&&b.input===b.a.input&&b.name===b.a.name&&b.value===b.a.input.value&&b.qc===b.a.qcState&&b.message===b.a.qc.textContent&&b.pixels===b.a.can.toDataURL());
+cutOrder[37].can.click();test('selected tile moves to visual start',()=>assert(displayOrder()===expectedOrder()&&displayOrder().split(',')[0]===cutOrder[37].key));
+cutOrder[2].chk.click();cutOrder[6].can.click();test('multiple selections retain original order within groups',()=>assert(displayOrder()===expectedOrder()&&displayOrder().split(',').slice(0,3).join(',')===[2,6,37].map(i=>cutOrder[i].key).join(',')));
+cutOrder[37].chk.click();test('deselected tile returns to original unselected position',()=>assert(displayOrder()===expectedOrder()));
+const sourceBox=$('source').getBoundingClientRect(),overlay=cutOrder[8];$('source').onclick({target:$('source'),clientX:sourceBox.left+(overlay.x+overlay.w/2)*sourceBox.width/img.width,clientY:sourceBox.top+(overlay.y+overlay.h/2)*sourceBox.height/img.height});test('source overlay selection also updates visual order',()=>assert(overlay.selected&&displayOrder()===expectedOrder()));
+$('all').onclick();test('select all restores original visual order',()=>assert(displayOrder()===cutOrder.map(a=>a.key).join(',')));
+$('none').onclick();test('deselect all restores original visual order',()=>assert(displayOrder()===cutOrder.map(a=>a.key).join(',')));
+const states=cutOrder.map(a=>a.qcState);cutOrder.forEach((a,i)=>a.qcState=['exact','within','ng','unknown'][i%4]);$('selectOK').onclick();test('OK-only bulk selection uses selected-first stable order',()=>assert(cutOrder.every((a,i)=>a.selected===(i%4<2))&&displayOrder()===expectedOrder()));cutOrder.forEach((a,i)=>a.qcState=states[i]);
+test('sorting preserves ID / coordinates / name / quality filename / QC / pixels',()=>assert(unchanged()));
+test('sorting never replaces or reorders underlying DOM nodes',()=>assert(Array.from($('grid').children).every((n,i)=>n===cutOrder[i].tile)));
+$('none').onclick();window.scrollTo(0,Math.min(600,document.documentElement.scrollHeight-innerHeight-100));await new Promise(r=>setTimeout(r,30));
+const edit=cutOrder[10].input;edit.focus({preventScroll:true});edit.setSelectionRange(2,6);const scrollBefore={x:scrollX,y:scrollY};cutOrder[37].can.click();await new Promise(r=>setTimeout(r,30));
+test('selection reorder does not reset viewport scroll',()=>assert(Math.abs(scrollY-scrollBefore.y)<=1&&Math.abs(scrollX-scrollBefore.x)<=1));
+test('reorder retains focused filename field and text selection',()=>assert(document.activeElement===edit&&edit.selectionStart===2&&edit.selectionEnd===6));
+const saveBefore=download,saved=[];download=(blob,name)=>saved.push({blob,name});
+await $('single').onclick();const savedImage=await createImageBitmap(saved[0].blob);test('PNG save after reorder uses selected identity and fixed dimensions',()=>assert(saved[0].name===safeName(cutOrder[37])&&savedImage.width===111&&savedImage.height===102));
+cutOrder[2].can.click();cutOrder[6].can.click();await $('zip').onclick();download=saveBefore;
+const zipped=new Uint8Array(await saved[1].blob.arrayBuffer()),zd=new DataView(zipped.buffer),zipNames=[];let zp=0,zipSizesOK=true;
+while(zd.getUint32(zp,true)===0x04034b50){const size=zd.getUint32(zp+18,true),n=zd.getUint16(zp+26,true),extra=zd.getUint16(zp+28,true),data=zp+30+n+extra;zipNames.push(new TextDecoder().decode(zipped.slice(zp+30,zp+30+n)));zipSizesOK&&=zd.getUint32(data+16,false)===111&&zd.getUint32(data+20,false)===102;zp=data+size}
+test('ZIP after reorder preserves names / original crop order / all PNG dimensions',()=>assert(saved[1].name==='Azupro_Icons.zip'&&zipNames.join(',')===[2,6,37].map(i=>safeName(cutOrder[i])).join(',')&&zipSizesOK));
+test('repeated selection and export keep all input data attached to original icons',()=>assert(unchanged()));
+$('none').onclick();edit.blur();window.scrollTo(0,0);items[0].can.click();
 const old=settings();$('profileOut').onclick();test('profile export',()=>assert(JSON.parse($('profile').value).w===111));
 $('profile').value=JSON.stringify({...old,w:109,h:100});$('profileIn').onclick();test('legacy profile',()=>assert(items[0].w===109&&items[0].h===100));
 setSettings(old);render();$('f_y').value=257;render();test('within tolerance QC',()=>assert(items[0].qcState==='within'));
