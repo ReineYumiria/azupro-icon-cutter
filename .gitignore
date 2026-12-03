@@ -1,0 +1,26 @@
+# Private screenshots / exported icons / local work
+/private/
+/screenshots/
+/output/
+/exports/
+/test-results/
+/tests/last-dom.html
+*.zip
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.bmp
+*.avif
+*.env
+.env*
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Independent local public-candidate Git repository and private backup
+/release/
+/private-backups/

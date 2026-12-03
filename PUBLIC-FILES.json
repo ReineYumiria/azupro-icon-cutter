@@ -1,0 +1,29 @@
+{
+  "status": "LOCAL_REVIEW_ONLY_NO_BUNDLED_GAME_IMAGES",
+  "repository_files": [
+    "docs/index.html",
+    "docs/guide.html",
+    "docs/.nojekyll",
+    ".gitignore",
+    "README.md",
+    "CHANGELOG.md",
+    "REVIEW.md",
+    "RELEASE.md",
+    "LICENSE-CANDIDATES.md",
+    "LICENSE-MIT-DRAFT.md",
+    "RIGHTS-REVIEW.md",
+    "HISTORY-PUBLICATION.md",
+    "PUBLIC-FILES.json",
+    ".github/ISSUE_TEMPLATE/bug_report.md",
+    ".github/ISSUE_TEMPLATE/feature_request.md",
+    "tests/browser-tests.js",
+    "tests/browser-runner.cjs",
+    "tests/run_browser_tests.py",
+    "tests/audit_history.py"
+  ],
+  "pages_files": [
+    "docs/index.html",
+    "docs/guide.html",
+    "docs/.nojekyll"
+  ]
+}
