@@ -1,3 +1,15 @@
+# v1.1.0 正式公開承認（2026-12-08）
+
+オーナーが実機検証8項目の正常動作を確認し、favicon A案を正式採用。修正コミットとpush・Pages・注釈付きタグ・Latestの正式Releaseを承認済みです。以下の開発候補段階の保留記録はこの承認により解除されました。
+
+監査はGit blobのCRLFのみをLFへ正規化してSHA-256を比較し、承認済みSVGの内容とdocs/favicon.svgという単独パスの両方を厳密に確認します。空白・色・図形・埋め込み等の変更は許可しません。履歴全体・到達不能blobの走査と未承認画像検出は維持します。.gitattributesの追加や製品機能・デザインの変更は不要です。
+
+最終検証: Chrome HTTP・Edge HTTP・Chrome file・Edge fileで各219チェックPASS。監査追加8テストPASS。公開対象22件・Pages 4件の一覧一致、機密パターン検査もPASS。製品HTMLとfaviconは前回承認コミットから変更していません。
+
+追加テスト: python tests/test_audit_history.py。LF・CRLF・現行Git blobを許可し、改変SVG・別パスSVG・未承認画像・埋め込み画像・到達不能画像を拒否する独立Gitリポジトリの結合テストです。公開一覧はリポジトリ22件・Pages 4件。
+
+---
+
 # v1.1.0 開発検証（2026-12-08）
 
 開始時HEAD・origin/mainは9c628f534120c0fe831b39e2b4fff53caeb2b2c2。作業ツリーはクリーン。GitHub main/HEADも同一で、公開中のindex.html・guide.htmlは開始時HEADとバイト一致、v1.0.1でした。

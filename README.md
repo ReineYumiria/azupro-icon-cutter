@@ -1,7 +1,7 @@
 # Azupro Icon Cutter
 
 スクリーンショットからアイコンを切り抜き、111×102pxのPNGに出力する非公式ファンメイドツールです。
-**v1.1.0 開発候補 / 2026-12-08**。開発元: **Yumiria Family**。ゲーム内画像は同梱しません。
+**v1.1.0 / 2026-12-08**。開発元: **Yumiria Family**。ゲーム内画像は同梱しません。
 
 [ツールを開く](https://reineyumiria.github.io/azupro-icon-cutter/) · [GitHub](https://github.com/ReineYumiria/azupro-icon-cutter) · [不具合・改善要望](https://github.com/ReineYumiria/azupro-icon-cutter/issues)
 
@@ -93,4 +93,4 @@ Copyright (c) 2026 Reine Mitsuki Yumiria
 
 貼り付けは既存の画像読み込みと共通処理です。新しい画像の解像度に合わせて設定を再適用し、リファレンスと許容差は維持します。調整済み設定は事前にJSON出力してください。失敗時は既存画像を維持し、連続入力は最後の入力を優先します。クリップボード権限・常時監視・外部送信・永続保存はありません。
 
-独自SVG faviconのA案（ダークブルー背景と水色の切り抜き枠）を仮実装しています。オーナーのデザイン承認とOSクリップボード実機検証が完了するまで正式公開を保留します。
+独自SVG faviconのA案（ダークブルー背景と水色の切り抜き枠）を正式採用しています。オーナーによるOSクリップボード実機検証・デザイン確認済みです。

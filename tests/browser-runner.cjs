@@ -21,7 +21,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http
   data.results.push({name:'main favicon loads in current URL mode',pass:await faviconTest()});
   const allowedOrigin=new URL(url).origin;
   data.results.push({name:'expected-origin loading / no image upload / no console exceptions',pass:requests.every(r=>r.url.startsWith('data:')||r.url.startsWith('blob:')||(r.method==='GET'&&((productionURL&&new URL(r.url).origin===allowedOrigin)||(!productionURL&&r.url.startsWith('http://127.0.0.1:'))||(process.argv.includes('--file')&&r.url.startsWith(require('node:url').pathToFileURL(path.join(root,'docs')).href+'/')))))&&errors.length===0});
-  if(productionURL){const version=await cdp('Runtime.evaluate',{expression:"document.querySelector('header').textContent.includes('v1.0.1')&&!document.querySelector('header').textContent.includes('-rc.')",returnByValue:true});data.results.push({name:'production v1.0.1',pass:version.result.value===true})}
+  if(productionURL){const version=await cdp('Runtime.evaluate',{expression:"document.querySelector('header').textContent.includes('v1.1.0')&&!document.querySelector('header').textContent.includes('-rc.')",returnByValue:true});data.results.push({name:'production v1.1.0',pass:version.result.value===true})}
 
   if(!baseline){
    await cdp('Runtime.evaluate',{expression:"$('none').onclick();window.__clickKeys=items.map(a=>a.key);window.__clickIdentity=items.map(a=>({a,name:a.name,qc:a.qcState}));"});
