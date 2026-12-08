@@ -137,6 +137,48 @@ for(const config of cases){
  // The ZIP bytes from the save handler are checked independently by Python.
  config.zip=Array.from(new Uint8Array(await captured[1].blob.arrayBuffer()));
 }
+// Synthetic paste events exercise ClipboardData without OS permissions.
+const pause=()=>new Promise(r=>setTimeout(r,120));
+const pasteFile=(file,target=document.body)=>{const data=new DataTransfer();if(file)data.items.add(file);const event=new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true});target.dispatchEvent(event);return event};
+const pastedReference=reference,pastedTolerance=$('qcTolerance').value;
+for(const [w,h] of [[1920,1080],[2560,1440]]){
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const blob=await new Promise(r=>canvas.toBlob(r));
+ const event=pasteFile(new File([blob],`paste-${w}.png`,{type:'image/png'}));await pause();
+ test('paste resolution '+w,()=>assert(event.defaultPrevented&&img.width===w&&img.height===h&&items.length>0));
+ test('paste applies existing preset '+w,()=>assert(JSON.stringify(settings())===JSON.stringify(preset(w,h))));
+ test('paste preserves reference and tolerance '+w,()=>assert(reference===pastedReference&&$('qcTolerance').value===pastedTolerance));
+}
+const retained=img,retainedItems=items;const retainedSettings=JSON.stringify(settings());
+for(const target of [$('profile'),items[0].input,$('f_x')]){
+ const event=pasteFile(customFile,target);await pause();test('editable paste remains native '+target.tagName,()=>assert(!event.defaultPrevented&&img===retained));
+}
+const textData=new DataTransfer();textData.setData('text/plain','ordinary text');const textEvent=new ClipboardEvent('paste',{clipboardData:textData,bubbles:true,cancelable:true});$('profile').dispatchEvent(textEvent);
+test('text-only paste not cancelled',()=>assert(!textEvent.defaultPrevented&&img===retained));
+const empty=pasteFile(null);test('empty clipboard ignored',()=>assert(!empty.defaultPrevented&&img===retained));
+const alertBefore=window.alert;let failed=0;window.alert=()=>failed++;
+pasteFile(new File(['invalid'],'broken.png',{type:'image/png'}));await pause();window.alert=alertBefore;
+test('failed paste preserves image settings and cards',()=>assert(failed===1&&img===retained&&items===retainedItems&&JSON.stringify(settings())===retainedSettings));
+pasteFile(customFile);pasteFile(new File([fixtureBlob],'last.png',{type:'image/png'}));await pause();
+test('consecutive paste last input wins',()=>assert(img.width===2048&&filename==='last.png'));
+// Deterministically deliver stale callbacks after the latest request.
+const NativeImage=window.Image,requests=[];window.Image=class{set src(v){this.url=v;requests.push(this)}};
+load(customFile);load(new File([fixtureBlob],'newest.png',{type:'image/png'}));
+window.Image=NativeImage;requests[0].onload();requests[0].onerror();
+test('stale load and error cannot replace current state',()=>assert(filename==='last.png'));
+window.alert=()=>{};requests[1].onerror();window.alert=alertBefore;
+// Drop and file picker remain connected to the same loader.
+$('drop').ondrop({preventDefault(){},dataTransfer:{files:[customFile]}});await pause();
+test('drop still loads images',()=>assert(img.width===111));
+$('file').onchange({target:{files:[new File([fixtureBlob],'picker.png',{type:'image/png'})]}});await pause();
+test('file chooser still loads images',()=>assert(img.width===2048&&filename==='picker.png'));
+pasteFile(new File([fixtureBlob],'export-paste.png',{type:'image/png'}));await pause();
+$('none').onclick();items[0].selected=true;refresh();const beforeDownload=download,pasteDownloads=[];download=(blob,name)=>pasteDownloads.push({blob,name});
+await $('single').onclick();await $('zip').onclick();download=beforeDownload;
+const pastePNG=await createImageBitmap(pasteDownloads[0].blob),pasteZip=new DataView(await pasteDownloads[1].blob.arrayBuffer());
+const pngStart=30+pasteZip.getUint16(26,true)+pasteZip.getUint16(28,true);
+test('pasted image PNG and ZIP keep 111x102',()=>assert(pastePNG.width===111&&pastePNG.height===102&&pasteZip.getUint32(pngStart+16,false)===111&&pasteZip.getUint32(pngStart+20,false)===102));
+
 setSettings(old);img=fixture;render();
 const output=document.createElement('pre');output.id='test-results';output.textContent=JSON.stringify({results,zip:testZip,individualPNGs,outputZips:cases.map(c=>({name:c.name,count:c.s.cols*c.s.rows,bytes:c.zip}))});document.body.append(output);
 })().catch(e=>{document.body.innerHTML='<pre id="test-results">'+JSON.stringify({fatal:e.stack})+'</pre>'});

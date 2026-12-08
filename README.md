@@ -1,7 +1,7 @@
 # Azupro Icon Cutter
 
 スクリーンショットからアイコンを切り抜き、111×102pxのPNGに出力する非公式ファンメイドツールです。
-**v1.0.1 / 2026-12-04**。開発元: **Yumiria Family**。ゲーム内画像は同梱しません。
+**v1.1.0 開発候補 / 2026-12-08**。開発元: **Yumiria Family**。ゲーム内画像は同梱しません。
 
 [ツールを開く](https://reineyumiria.github.io/azupro-icon-cutter/) · [GitHub](https://github.com/ReineYumiria/azupro-icon-cutter) · [不具合・改善要望](https://github.com/ReineYumiria/azupro-icon-cutter/issues)
 
@@ -9,7 +9,7 @@
 
 `docs/index.html`をChrome / Edgeで開きます。インストール・ビルド不要です。
 
-1. スクリーンショットを選択またはドラッグ＆ドロップ。
+1. スクリーンショットを選択・ドラッグ＆ドロップ、またはCtrl+V / Cmd+Vで貼り付け（テキスト入力欄以外）。
 2. 解像度プリセット、開始位置、幅・高さ、ピッチ、行列数を調整。
 3. プレビューと「リファレンス比較」を確認し、出力カードを選択。選択済みカードはリスト左上へ集約されます。
 4. 正式名称と品質番号を指定してPNG個別保存またはZIP一括保存。
@@ -88,3 +88,9 @@ Developed by Yumiria Family
 - Implementation: OpenAI Codex
 
 Copyright (c) 2026 Reine Mitsuki Yumiria
+
+## v1.1.0 入力とfavicon
+
+貼り付けは既存の画像読み込みと共通処理です。新しい画像の解像度に合わせて設定を再適用し、リファレンスと許容差は維持します。調整済み設定は事前にJSON出力してください。失敗時は既存画像を維持し、連続入力は最後の入力を優先します。クリップボード権限・常時監視・外部送信・永続保存はありません。
+
+独自SVG faviconのA案（ダークブルー背景と水色の切り抜き枠）を仮実装しています。オーナーのデザイン承認とOSクリップボード実機検証が完了するまで正式公開を保留します。

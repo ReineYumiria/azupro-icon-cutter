@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http
  const browserName=process.argv.includes('--edge')?'edge':'chrome';
  const browser=(browserName==='edge'?['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe']:['C:/Program Files/Google/Chrome/Application/chrome.exe']).find(fs.existsSync);
  if(!browser)throw Error(browserName+' not found');
- const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost');if(url.pathname==='/azupro-icon-cutter/index.html'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(fs.readFileSync(path.join(root,baseline?'Azupro_Icon_Cutter_v0.3.2.html':'docs/index.html')))}else if(url.pathname==='/azupro-icon-cutter/guide.html'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(fs.readFileSync(path.join(root,'docs/guide.html')))}else{res.statusCode=404;res.end()}});
+ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost');if(url.pathname==='/azupro-icon-cutter/index.html'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(fs.readFileSync(path.join(root,baseline?'Azupro_Icon_Cutter_v0.3.2.html':'docs/index.html')))}else if(url.pathname==='/azupro-icon-cutter/guide.html'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(fs.readFileSync(path.join(root,'docs/guide.html')))}else if(url.pathname==='/azupro-icon-cutter/favicon.svg'){res.setHeader('Content-Type','image/svg+xml');res.end(fs.readFileSync(path.join(root,'docs/favicon.svg')))}else{res.statusCode=404;res.end()}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const child=spawn(browser,['--headless=new','--disable-gpu','--no-first-run','--disable-background-networking','--remote-debugging-port=0','--user-data-dir='+tmp,'about:blank'],{stdio:'ignore'});
  let ws;const timer=setTimeout(()=>{console.error('Browser test timeout');child.kill();server.close();process.exit(1)},45000);
@@ -17,6 +17,8 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http
   for(let i=0;i<100;i++){const state=await cdp('Runtime.evaluate',{expression:"document.readyState==='complete' && typeof reference!=='undefined' && !!reference",returnByValue:true});if(state.result.value)break;await new Promise(r=>setTimeout(r,50))}
   const script=fs.readFileSync(path.join(root,baseline?'tests/baseline-tests.js':'tests/browser-tests.js'),'utf8');await cdp('Runtime.evaluate',{expression:script});
   let data;for(let i=0;i<200;i++){const r=await cdp('Runtime.evaluate',{expression:"document.getElementById('test-results')?.textContent",returnByValue:true});if(r.result.value){data=JSON.parse(r.result.value);break}await new Promise(r=>setTimeout(r,50))}if(!data)throw Error('No completed results');
+  const faviconTest=async()=>{const r=await cdp('Runtime.evaluate',{expression:`(async()=>{const link=document.querySelector('link[rel="icon"]');if(!link||link.getAttribute('href')!=='./favicon.svg')return false;const image=new Image();return await new Promise(resolve=>{image.onload=()=>resolve(image.naturalWidth>0);image.onerror=()=>resolve(false);image.src=link.href})})()`,awaitPromise:true,returnByValue:true});return r.result.value===true};
+  data.results.push({name:'main favicon loads in current URL mode',pass:await faviconTest()});
   const allowedOrigin=new URL(url).origin;
   data.results.push({name:'expected-origin loading / no image upload / no console exceptions',pass:requests.every(r=>r.url.startsWith('data:')||r.url.startsWith('blob:')||(r.method==='GET'&&((productionURL&&new URL(r.url).origin===allowedOrigin)||(!productionURL&&r.url.startsWith('http://127.0.0.1:'))||(process.argv.includes('--file')&&r.url.startsWith(require('node:url').pathToFileURL(path.join(root,'docs')).href+'/')))))&&errors.length===0});
   if(productionURL){const version=await cdp('Runtime.evaluate',{expression:"document.querySelector('header').textContent.includes('v1.0.1')&&!document.querySelector('header').textContent.includes('-rc.')",returnByValue:true});data.results.push({name:'production v1.0.1',pass:version.result.value===true})}
@@ -41,6 +43,11 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http
    await cdp('Page.navigate',{url:new URL('guide.html',url).href});
    let ok=false;for(let i=0;i<100;i++){const r=await cdp('Runtime.evaluate',{expression:"document.title.includes('操作説明')&&document.querySelector('a')?.getAttribute('href')==='./index.html'",returnByValue:true});if(r.result.value){ok=true;break}await new Promise(r=>setTimeout(r,30))}
    data.results.push({name:'guide and return link in subdirectory',pass:ok});
+   data.results.push({name:'guide favicon loads in current URL mode',pass:await faviconTest()});
+   await cdp('Runtime.evaluate',{expression:`document.body.innerHTML='<h1>AzIC favicon A</h1><p>16 px / 32 px / 128 px</p>'+[16,32,128].map(size=>'<img alt="crop frame" src="./favicon.svg" width="'+size+'" height="'+size+'" style="margin:24px;vertical-align:middle">').join('')`});
+   await new Promise(r=>setTimeout(r,100));
+   const iconShot=await cdp('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(root,'test-results/favicon-preview-'+browserName+'.png'),Buffer.from(iconShot.data,'base64'));
+
   }
   process.stdout.write(JSON.stringify(data));
  }finally{clearTimeout(timer);ws?.close();child.kill();server.close()}

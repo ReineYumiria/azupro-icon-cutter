@@ -35,6 +35,13 @@ for oid,info in blobs.items():
   images.append(record)
  if reasons:
   candidates.append({'blob':oid,'paths':sorted(info['paths']),'commits':sorted(info['commits']),'reasons':sorted(set(reasons)),'images':images})
-unexpected=candidates
-print(json.dumps({'commit_count':len(commits),'blob_count':len(blobs),'all_objects':a.all_objects,'candidates':candidates,'unexpected_count':len(unexpected)},ensure_ascii=False,indent=2))
+# Exact reviewed original vector only; changed assets must be reviewed again.
+original_favicon_sha256='708c7c6a30e866d4f90e81655d4fecbe60c030aadec2ef40970e5a9e73a8a24a'
+allowed=[]
+for candidate in candidates:
+ raw=git('cat-file','blob',candidate['blob'])
+ if hashlib.sha256(raw).hexdigest()==original_favicon_sha256 and set(candidate['paths']) <= {'docs/favicon.svg'}:
+  allowed.append(candidate)
+unexpected=[candidate for candidate in candidates if candidate not in allowed]
+print(json.dumps({'commit_count':len(commits),'blob_count':len(blobs),'all_objects':a.all_objects,'candidates':candidates,'allowed_original_assets':allowed,'unexpected_count':len(unexpected)},ensure_ascii=False,indent=2))
 if a.strict and unexpected:raise SystemExit(1)

@@ -1,5 +1,5 @@
 {
-  "status": "V1.0.1_APPROVED_NO_BUNDLED_GAME_IMAGES",
+  "status": "V1.1.0_CANDIDATE_OWNER_REVIEW_PENDING",
   "repository_files": [
     "docs/index.html",
     "docs/guide.html",
@@ -20,11 +20,13 @@
     "tests/browser-runner.cjs",
     "tests/run_browser_tests.py",
     "tests/audit_history.py",
-    "LICENSE"
+    "LICENSE",
+    "docs/favicon.svg"
   ],
   "pages_files": [
     "docs/index.html",
     "docs/guide.html",
-    "docs/.nojekyll"
+    "docs/.nojekyll",
+    "docs/favicon.svg"
   ]
 }
